@@ -14,7 +14,7 @@ RexPi also ships the `rex-agent-messaging` skill, which Rex's own guide does not
 
 ```bash
 rex skill setup --agent pi          # the rex skill (~/.agents/skills/rex)
-pi install /path/to/RexPi           # this package
+pi install git:github.com/penta2himajin/RexPi   # this package
 ```
 
 Then start a new Pi session or run `/reload`.

@@ -1,59 +1,45 @@
-# <Project Name>
+# RexPi
 
 ## Overview
 
-<!-- One to three paragraphs describing the project's purpose, target domain, and distinguishing characteristics. If detailed specs live under docs/, reference them with @docs/<file>.md. -->
+RexPi is a Pi coding agent package (`pi-package`) that gives Pi the session-start context Rex's SessionStart hook gives Claude Code and Codex. Rex supports Pi with its skill only (no hook), so RexPi runs `rex __internal session-start --agent pi` at `session_start` and adds the output to the system prompt as the `<rex>` section.
 
 ## Project Structure
 
-<!-- Directory layout with the role of each. Make explicit the boundary between source code, documentation, and generated artifacts. -->
-
 ```
-src/         # ...
-docs/        # ...
-tests/       # ...
+src/         # Hook command runner (no Pi imports)
+extensions/  # Pi ExtensionAPI adapter (extensions/rexpi.ts)
+tests/       # Node native test runner suites
+docs/        # Project protocols
 ```
 
 ## Development Setup
 
-<!-- Required toolchain pins, bootstrap commands, external dependencies (DB, MCP servers). -->
-
 ```bash
-# example
-cargo install ...
-
-# Pre-push hook (format / lint / clippy).
-cp git-hooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+# Node.js >= 22.18.0 (native TypeScript execution)
+git config core.hooksPath git-hooks
 ```
 
 ## Build & Test
 
-<!-- Canonical verification commands. Must be runnable without prior setup so agents can self-verify. -->
-
 ```bash
-cargo build --workspace
-cargo test  --workspace
+node --test tests/*.test.ts
 ```
 
 ## Development Principles
 
-<!-- Project-specific additions only. Do not restate the common rules below. Examples:
-- "All features touching target-adjacent columns must be registered in LEAK_FEATURES."
-- "Public API changes require an ADR in docs/decisions/." -->
+- The text Pi receives comes from `rex` itself. Do not copy or rewrite Rex's guide into this repo.
+- Keep `package.json` free of runtime `dependencies`; Pi core packages belong in `peerDependencies`.
 
 ## Architectural Boundaries
 
-<!-- Structural invariants that, if violated, break the design. Examples:
-- "core crate stays domain-agnostic."
-- "Generated code under gen/ is never hand-edited."
-- "Layer X must not depend on layer Y." -->
+- `src/` must never import `@earendil-works/pi-coding-agent` at runtime.
+- The extension edits `event.systemPromptOptions.sections` only. It never returns `systemPrompt` from `before_agent_start`, because that force-replaces other extensions' prompt contributions and Pi's prompt cache.
 
 ## Prohibitions
 
-<!-- Numbered list of "do not" rules, written so each is verifiable. Do not duplicate the common prohibitions below. -->
-
-1. ...
-2. ...
+1. Never block or fail Pi startup when `rex` is missing, fails, times out, or prints nothing.
+2. Never send keystrokes to other panes from this package; it provides context only.
 
 ## Git Conventions
 
